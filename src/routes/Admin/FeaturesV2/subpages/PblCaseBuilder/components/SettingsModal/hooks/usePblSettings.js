@@ -22,6 +22,7 @@ const PBL_KEYS = [
   'pbl_ai_edit_enabled',
   'pbl_ai_edit_cost',
   'pbl_ai_edit_model',
+  'pbl_ai_draft_model',
   'pbl_ai_edit_rewrite_prompt',
   'pbl_ai_edit_draft_prompt',
   'pbl_searcher_enabled',
@@ -29,8 +30,8 @@ const PBL_KEYS = [
   'pbl_searcher_max_results',
   'pbl_diagram_enabled',
   'pbl_diagram_cost',
-  'pbl_diagram_image_model',
-  'pbl_diagram_prompt',
+  'pbl_diagram_model',
+  'pbl_diagram_structure_prompt',
 ]
 
 const ALL_KEYS = [...FEATURE_KEYS, ...PBL_KEYS]
@@ -64,11 +65,12 @@ export const usePblSettings = (onClose) => {
       skripsi_access_type: 'subscription_and_credits',
       pbl_ai_chat_enabled: true,
       pbl_ai_chat_cost: '0',
-      pbl_ai_chat_model: 'gemini-2.5-flash',
+      pbl_ai_chat_model: 'sonar',
       pbl_ai_chat_prompt: '',
       pbl_ai_edit_enabled: true,
       pbl_ai_edit_cost: '0',
       pbl_ai_edit_model: 'gemini-2.5-flash',
+      pbl_ai_draft_model: 'sonar',
       pbl_ai_edit_rewrite_prompt: '',
       pbl_ai_edit_draft_prompt: '',
       pbl_searcher_enabled: true,
@@ -76,8 +78,8 @@ export const usePblSettings = (onClose) => {
       pbl_searcher_max_results: '10',
       pbl_diagram_enabled: true,
       pbl_diagram_cost: '0',
-      pbl_diagram_image_model: 'gemini-2.5-flash-image',
-      pbl_diagram_prompt: '',
+      pbl_diagram_model: 'gemini-2.5-flash',
+      pbl_diagram_structure_prompt: '',
     },
     onSubmit: async (values) => {
       await dispatch(updateConstants({ ...values, ...toStrings(values) }, onClose))

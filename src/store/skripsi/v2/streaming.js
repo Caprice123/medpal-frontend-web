@@ -52,6 +52,7 @@ export const streamMessage = async ({
   content,
   modeType,
   context,
+  mentions,
   dispatch,
   getState,
   optimisticUserId,
@@ -189,7 +190,7 @@ export const streamMessage = async ({
     const response = await fetch(route, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
-      body: JSON.stringify({ message: content, modeType, context }),
+      body: JSON.stringify({ message: content, modeType, context, mentions }),
       signal: abortController?.signal,
     })
 
@@ -252,6 +253,7 @@ export const streamMessage = async ({
         continue
       }
 
+
       if (event.type === 'done') {
         backendSaved = true
         finalData = event.data
@@ -260,6 +262,7 @@ export const streamMessage = async ({
         if (event.data.sources?.length > 0) {
           sources = [...event.data.sources]
         }
+
 
         // Typing already caught up, so nothing else will trigger the finalize.
         if (!isTyping && displayedContent.length >= fullContent.length && !finalized) {

@@ -1,4 +1,5 @@
 import { useSelector } from 'react-redux'
+import { FaExclamationTriangle } from 'react-icons/fa'
 import { Panel, Group as PanelGroup, Separator as PanelResizeHandle } from 'react-resizable-panels'
 import Loading from '@components/common/Loading'
 import EmptyState from '@components/common/EmptyState'
@@ -16,7 +17,7 @@ import { useSections } from './hooks/useSections'
 import { useReportGeneration } from './hooks/useReportGeneration'
 import { useEditorLayout } from './hooks/useEditorLayout'
 import { useLeaveGuard } from './hooks/useLeaveGuard'
-import { Wrapper, Container, EditorArea } from './Editor.styles'
+import { Wrapper, Container, CenteredState, EditorArea, AiDisclaimer } from './Editor.styles'
 
 const CHAT_PANEL_MIN_PX = 300
 const CHAT_PANEL_MAX_PX = 800
@@ -42,7 +43,9 @@ const SkripsiEditor = () => {
   if (isFetchingSet && !currentSet) {
     return (
       <Container>
-        <Loading text="Memuat data..." />
+        <CenteredState>
+          <Loading text="Memuat data..." />
+        </CenteredState>
       </Container>
     )
   }
@@ -50,7 +53,9 @@ const SkripsiEditor = () => {
   if (!currentSet) {
     return (
       <Container>
-        <EmptyState icon="📄" title="Set tidak ditemukan" />
+        <CenteredState>
+          <EmptyState icon="📄" title="Set tidak ditemukan" />
+        </CenteredState>
       </Container>
     )
   }
@@ -83,8 +88,8 @@ const SkripsiEditor = () => {
       isCreatingSection={doc.isCreatingSection}
       isDeletingSection={isDeletingSection}
       savingSectionIds={doc.savingSectionIds}
-      hasUnsavedChanges={doc.hasUnsavedChanges}
       isSaving={doc.isSavingAny}
+      saveFailed={doc.saveFailed}
       generation={generation}
       onContentChange={doc.handleContentChange}
       onSave={doc.save}
@@ -103,13 +108,19 @@ const SkripsiEditor = () => {
       <Container>
         <TopBar
           currentSet={currentSet}
-          hasUnsavedChanges={doc.hasUnsavedChanges}
           isSaving={doc.isSavingAny}
+          saveFailed={doc.saveFailed}
           onSave={doc.save}
           onExportWord={doc.exportToWord}
           onOpenCitations={openCitations}
           onBack={leaveGuard.requestLeave}
         />
+
+        <AiDisclaimer>
+          <FaExclamationTriangle />
+          AI dapat melakukan kesalahan. Selalu periksa ulang isi dan referensi hasil AI
+          sebelum dikumpulkan.
+        </AiDisclaimer>
 
         <TabBar tabs={tabs} activeTabId={activeTabId} onSwitch={switchTab} />
 

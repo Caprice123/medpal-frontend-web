@@ -67,6 +67,9 @@ const initialState = {
   // response behind them, which the panel can show verbatim.
   searchResults: [],
   searchRaw: null,
+  // What the AI Chat tab searches for the open report. Seeded from the admin
+  // defaults by the server, then owned by the student.
+  chatSettings: { recency: '', domains: [], maxSources: 8 },
 
   // The sources kept for the open report's daftar pustaka, each already
   // formatted by the server in `citationStyle` — the panel never formats a
@@ -135,15 +138,19 @@ const initialState = {
     isUpdatingCitation: false,
     isDeletingCitation: false,
     isGeneratingBibliography: false,
+    isSavingCitationStyle: false,
     isDeletingSection: false,
     isReorderingSections: false,
     isEditingTextWithAi: false,
     isAssistingSection: false,
+    isApplyingDraft: false,
     isFetchingAdminTemplates: false,
     isFetchingAdminTemplateDetail: false,
     isSavingTemplate: false,
     isDeletingTemplate: false,
     isFetchingMessages: false,
+    isFetchingChatSettings: false,
+    isSavingChatSettings: false,
     isFetchingDiagrams: false,
     isSavingDiagram: false,
     isGeneratingDiagram: false,
@@ -403,6 +410,10 @@ const skripsiV2Slice = createSlice({
       }
     },
 
+    setChatSettings: (state, action) => {
+      state.chatSettings = action.payload
+    },
+
     // ---- diagrams ----
     setDiagrams: (state, action) => {
       const { tabId, diagrams } = action.payload
@@ -411,6 +422,13 @@ const skripsiV2Slice = createSlice({
     addDiagram: (state, action) => {
       const { tabId, diagram } = action.payload
       state.diagramsByTab[tabId] = [diagram, ...(state.diagramsByTab[tabId] || [])]
+    },
+    // A re-render replaces the diagram in place rather than adding one: the
+    // student corrected this diagram, they did not make another.
+    replaceDiagram: (state, action) => {
+      const { tabId, diagram } = action.payload
+      state.diagramsByTab[tabId] = (state.diagramsByTab[tabId] || [])
+        .map(current => (current.id === diagram.id ? diagram : current))
     },
 
     // ---- streaming ----

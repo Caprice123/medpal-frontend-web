@@ -1,9 +1,10 @@
 import { memo } from 'react'
 import { useSelector } from 'react-redux'
 import {
-  FaArrowLeft, FaEdit, FaCheck, FaTimes, FaSave, FaFileWord, FaQuoteRight,
+  FaArrowLeft, FaEdit, FaCheck, FaTimes, FaFileWord, FaQuoteRight,
 } from 'react-icons/fa'
 import Button from '@components/common/Button'
+import SaveStatus from '../SaveStatus'
 import { useSetTitle } from './hooks/useSetTitle'
 import {
   TopBar as Bar,
@@ -15,8 +16,8 @@ import {
 
 const TopBar = memo(({
   currentSet,
-  hasUnsavedChanges,
   isSaving,
+  saveFailed,
   onSave,
   onExportWord,
   onOpenCitations,
@@ -61,7 +62,8 @@ const TopBar = memo(({
           </>
         ) : (
           <>
-            <SetTitle>{currentSet.title}</SetTitle>
+            {/* Cut to one line in the bar, so the whole thing lives here. */}
+            <SetTitle title={currentSet.title}>{currentSet.title}</SetTitle>
             <Button variant="secondary" onClick={startEditing} title="Ubah judul laporan">
               <FaEdit />
             </Button>
@@ -71,13 +73,14 @@ const TopBar = memo(({
 
       {/* The kelompok is not edited from here: it is written into the Cover
           section like any other text. */}
+      {/* The citation style is not here: the same control lives in the
+          Referensi dialog, next to the list it reorders, and having it twice
+          only made the bar heavier. */}
       <TopActions>
-        <Button variant="secondary" onClick={onOpenCitations}>
-          <FaQuoteRight /> Referensi{citationCount > 0 ? ` (${citationCount})` : ''}
-        </Button>
+        <SaveStatus isSaving={isSaving} hasFailed={saveFailed} onRetry={onSave} />
 
-        <Button variant="secondary" onClick={onSave} disabled={!hasUnsavedChanges || isSaving}>
-          <FaSave /> {isSaving ? 'Menyimpan...' : 'Simpan'}
+        <Button variant="outline" onClick={onOpenCitations}>
+          <FaQuoteRight /> Referensi{citationCount > 0 ? ` (${citationCount})` : ''}
         </Button>
         <Button variant="primary" onClick={onExportWord}>
           <FaFileWord /> Export Word

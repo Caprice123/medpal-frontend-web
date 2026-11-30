@@ -1,6 +1,7 @@
 import styled from 'styled-components'
 
 export const Panel = styled.div`
+  position: relative;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -8,6 +9,15 @@ export const Panel = styled.div`
   height: 100%;
   overflow: hidden;
   background: var(--color-surface-app);
+
+  /* On a phone the page itself scrolls rather than the canvas inside it, and
+     an ancestor that clips is what a sticky element measures itself against:
+     with this box still hidden, every section's toolbar had a scrollport that
+     never moves, so it never stuck to anything. */
+  @media (max-width: 768px) {
+    height: auto;
+    overflow: visible;
+  }
 `
 
 // The top bar already carries Simpan and Export Word. On a phone it is far
@@ -31,7 +41,9 @@ export const Canvas = styled.div`
   overflow-y: auto;
   padding: 1rem 1rem 3rem;
 
+  /* Same reason as Panel above: the window is the scrollport here. */
   @media (max-width: 768px) {
+    overflow: visible;
     padding: 0.75rem 0.5rem 2.5rem;
   }
 `
