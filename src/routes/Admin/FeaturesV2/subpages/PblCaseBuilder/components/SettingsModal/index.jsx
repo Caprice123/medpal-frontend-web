@@ -4,15 +4,20 @@ import TextInput from '@components/common/TextInput'
 import NumberInput from '@components/common/NumberInput'
 import Textarea from '@components/common/Textarea'
 import Dropdown from '@components/common/Dropdown'
-import { aiModelsGrouped, getModelLabel, imageModelsGrouped, getImageModelLabel } from '@config/aiModels'
+import { aiModelsGrouped, getModelLabel } from '@config/aiModels'
 import { usePblSettings } from './hooks/usePblSettings'
 import {
   FormGroup, Label, HintText, SectionDivider, TwoUp, ToggleSwitch, ToggleSlider,
 } from './SettingsModal.styles'
 
-// The text editor runs on Gemini, so a Perplexity search model is not an
-// option here even though the shared catalogue lists both.
+// Rewriting text the student already wrote needs no search, so that setting
+// stays on Gemini.
 const TEXT_MODEL_OPTIONS = aiModelsGrouped.filter(group => group.label === 'GEMINI')
+
+// Answering in the chat and drafting a new section both have to come back with
+// references, which is what a Perplexity model does and a Gemini one cannot.
+// Gemini is still listed: it answers, just without sources.
+const SOURCED_MODEL_OPTIONS = aiModelsGrouped
 
 const ACCESS_TYPE_OPTIONS = [
   { value: 'free', label: 'Gratis' },
@@ -103,7 +108,7 @@ const PblSettingsModal = ({ isOpen, onClose }) => {
         <FormGroup>
           <Dropdown
             label="Model"
-            options={TEXT_MODEL_OPTIONS}
+            options={SOURCED_MODEL_OPTIONS}
             value={{
               value: form.values.pbl_ai_chat_model,
               label: getModelLabel(form.values.pbl_ai_chat_model),
@@ -111,8 +116,16 @@ const PblSettingsModal = ({ isOpen, onClose }) => {
             onChange={option => form.setFieldValue('pbl_ai_chat_model', option?.value)}
             isClearable={false}
           />
-          <HintText>Pilih model Gemini — tab ini percakapan biasa, bukan pencarian.</HintText>
+          <HintText>
+            Model Sonar (Perplexity) mencari sambil menjawab, jadi jawabannya
+            membawa referensi. Model Gemini tetap bisa dipakai, tapi jawabannya
+            tanpa sumber.
+          </HintText>
         </FormGroup>
+
+        {/* No faculty-wide search settings here on purpose: what the AI may
+            search is the student's call per report. See the "Sumber" bar in the
+            editor. */}
 
         <FormGroup>
           <Textarea
@@ -163,6 +176,24 @@ const PblSettingsModal = ({ isOpen, onClose }) => {
             isClearable={false}
           />
           <HintText>Pilih model Gemini — penyuntingan teks tidak memakai model pencarian.</HintText>
+        </FormGroup>
+
+        <FormGroup>
+          <Dropdown
+            label="Model — Menulis Draf"
+            options={SOURCED_MODEL_OPTIONS}
+            value={{
+              value: form.values.pbl_ai_draft_model,
+              label: getModelLabel(form.values.pbl_ai_draft_model),
+            }}
+            onChange={option => form.setFieldValue('pbl_ai_draft_model', option?.value)}
+            isClearable={false}
+          />
+          <HintText>
+            Dipakai saat &quot;Tulis bagian dengan AI&quot;. Model Sonar mencari sambil
+            menulis, jadi drafnya langsung bertanda [1], [2] dan sumbernya tersimpan
+            ke Referensi laporan.
+          </HintText>
         </FormGroup>
 
         <FormGroup>
@@ -238,7 +269,7 @@ const PblSettingsModal = ({ isOpen, onClose }) => {
 
       <SectionDivider>
         <h4>Diagram Builder</h4>
-        <p>Diagram digambar sebagai gambar oleh model Gemini.</p>
+        <p>AI menyusun kotak dan panahnya, lalu mahasiswa merapikan sendiri di editor draw.io.</p>
 
         <FormGroup>
           <Label htmlFor="pbl-diagram-enabled">Aktif</Label>
@@ -251,30 +282,37 @@ const PblSettingsModal = ({ isOpen, onClose }) => {
 
         <FormGroup>
           <Dropdown
-            label="Model Gambar"
-            options={imageModelsGrouped}
+            label="Model"
+            options={TEXT_MODEL_OPTIONS}
             value={{
-              value: form.values.pbl_diagram_image_model,
-              label: getImageModelLabel(form.values.pbl_diagram_image_model),
+              value: form.values.pbl_diagram_model,
+              label: getModelLabel(form.values.pbl_diagram_model),
             }}
-            onChange={option => form.setFieldValue('pbl_diagram_image_model', option?.value)}
+            onChange={option => form.setFieldValue('pbl_diagram_model', option?.value)}
             isClearable={false}
           />
-          <HintText>Hanya model Gemini yang bisa menghasilkan gambar.</HintText>
+          <HintText>
+            Model ini hanya diminta menyusun daftar kotak dan panah dalam JSON —
+            tidak menggambar dan tidak mencari, jadi model Gemini biasa sudah cukup.
+          </HintText>
         </FormGroup>
 
         <FormGroup>
           <Textarea
-            label="Brief Gambar"
-            value={form.values.pbl_diagram_prompt}
-            onChange={field('pbl_diagram_prompt')}
+            label="Brief Diagram"
+            value={form.values.pbl_diagram_structure_prompt}
+            onChange={field('pbl_diagram_structure_prompt')}
             rows={12}
-            placeholder="Ketentuan gambar untuk model"
+            placeholder="Ketentuan struktur diagram"
           />
           <HintText>
-            Model gambar hanya menerima satu prompt, jadi ini brief-nya secara utuh.
-            Tulis <code>{'{{deskripsi}}'}</code> di tempat permintaan mahasiswa
-            disisipkan — tanpa penanda itu, permintaannya ditambahkan di akhir.
+            Brief ini wajib menyuruh model menjawab dengan JSON berisi
+            <code>nodes</code> dan <code>edges</code> — itu yang dibaca server
+            untuk menata letaknya. Tulis <code>{'{{deskripsi}}'}</code> di tempat
+            permintaan mahasiswa disisipkan; tanpa penanda itu, permintaannya
+            ditambahkan di akhir. Jangan minta model menentukan posisi atau
+            koordinat: letak dihitung server, model yang mengarang koordinat
+            menghasilkan kotak bertumpuk.
           </HintText>
         </FormGroup>
 
