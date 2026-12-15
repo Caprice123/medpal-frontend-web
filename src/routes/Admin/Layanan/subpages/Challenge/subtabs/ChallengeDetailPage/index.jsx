@@ -319,17 +319,24 @@ function SoalTab({ challenge }) {
   // ── Excel / CSV import ────────────────────────────────────────────────────
 
   const downloadTemplate = () => {
-    const header = ['Pertanyaan', 'Opsi A', 'Opsi B', 'Opsi C', 'Opsi D', 'Opsi E', 'Jawaban Benar (A-E)', 'Tipe (regular/spesial)']
-    const example = ['Apa ibu kota Indonesia?', 'Jakarta', 'Surabaya', 'Bandung', 'Medan', '', 'A', 'regular']
-    const csv = [header, example].map(r => r.join(',')).join('\n')
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'template_soal_challenge.csv'
-    a.click()
-    URL.revokeObjectURL(url)
+    const header = ['Pertanyaan', 'Opsi A', 'Opsi B', 'Opsi C', 'Opsi D', 'Opsi E', 'Jawaban Benar (A-E)', 'Tipe (regular/spesial)', 'Pembahasan', 'Referensi (satu per baris: Label | URL)']
+    const example = [
+      'Apa ibu kota Indonesia?', 'Jakarta', 'Surabaya', 'Bandung', 'Medan', '', 'A', 'regular',
+      'Jakarta adalah ibu kota Indonesia.\n\nParagraf baru dipisah baris kosong.',
+      'UU No. 29 Tahun 2007 | https://peraturan.bpk.go.id\nBuku Geografi Kelas X',
+    ]
+    // xlsx, not csv: pembahasan/referensi need commas and line breaks inside a cell
+    const wb = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([header, example]), 'Soal')
+    XLSX.writeFile(wb, 'template_soal_challenge.xlsx')
   }
+
+  // "Label | URL" per line (or ";"); a bare URL becomes its own label
+  const parseReferences = (cell) => cell.split(/\r?\n|;/).map(s => s.trim()).filter(Boolean).map(line => {
+    const [label, url] = line.split('|').map(s => s.trim())
+    if (url) return { label: label || url, url }
+    return /^https?:\/\//i.test(label) ? { label, url: label } : { label }
+  })
 
   const handleImportFile = async (e) => {
     const file = e.target.files?.[0]
@@ -346,7 +353,7 @@ function SoalTab({ challenge }) {
     const parseErrors = []
 
     dataRows.forEach((row, i) => {
-      const [q, a, b, c, d, e, correct, type] = row.map(x => String(x ?? '').trim())
+      const [q, a, b, c, d, e, correct, type, explanation = '', references = ''] = row.map(x => String(x ?? '').trim())
       const opts = [a, b, c, d, e].filter(o => o !== '')
       if (opts.length < 2) {
         parseErrors.push(`Baris ${i + 2}: Minimal 2 opsi diperlukan`)
@@ -362,6 +369,8 @@ function SoalTab({ challenge }) {
         options: opts,
         correctOptionIndex: ci,
         isSpecial: type.toLowerCase() === 'spesial',
+        explanation: toRichText(explanation),
+        references: parseReferences(references),
         order: orderedQuestions.length + i,
       })
     })
